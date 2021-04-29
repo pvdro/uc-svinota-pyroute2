@@ -2,6 +2,7 @@ clean:
 	@rm -f VERSION
 	@rm -rf *egg-info
 	@rm -rf dist
+	@rm -rf build
 
 dist:
 	${python} setup.py sdist
