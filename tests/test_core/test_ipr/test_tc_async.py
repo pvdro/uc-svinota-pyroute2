@@ -34,7 +34,9 @@ async def test_tc_get_qdiscs(async_ipr):
     assert qdisc_exists(ifname=ifname, handle=root_handle, rate=256)
     assert len([x async for x in await async_ipr.get_qdiscs(index=index)]) == 1
     await async_ipr.tc('del', index=index, handle=root_handle, root=True)
-    assert not qdisc_exists(ifname=ifname, handle=root_handle, rate=256)
+    assert not qdisc_exists(
+        ifname=ifname, handle=root_handle, rate=256, timeout=0.1
+    )
 
 
 @pytest.mark.asyncio
@@ -130,32 +132,36 @@ async def test_tc_htb(async_ipr):
 
     # complementary delete commands
     await async_ipr.tc('del-filter', index=index, handle='0:0', parent='1:0')
-    assert not filter_exists(ifname=ifname, kind='u32', parent='1:0')
+    assert not filter_exists(
+        ifname=ifname, kind='u32', parent='1:0', timeout=0.1
+    )
 
     await async_ipr.tc('del-class', index=index, handle='1:20', parent='1:1')
     assert not class_exists(
-        ifname=ifname, kind='htb', handle='1:20', parent='1:1'
+        ifname=ifname, kind='htb', handle='1:20', parent='1:1', timeout=0.1
     )
     assert class_exists(ifname=ifname, kind='htb', handle='1:10', parent='1:1')
     assert class_exists(ifname=ifname, kind='htb', handle='1:1', root=True)
 
     await async_ipr.tc('del-class', index=index, handle='1:10', parent='1:1')
     assert not class_exists(
-        ifname=ifname, kind='htb', handle='1:20', parent='1:1'
+        ifname=ifname, kind='htb', handle='1:20', parent='1:1', timeout=0.1
     )
     assert not class_exists(
-        ifname=ifname, kind='htb', handle='1:10', parent='1:1'
+        ifname=ifname, kind='htb', handle='1:10', parent='1:1', timeout=0.1
     )
     assert class_exists(ifname=ifname, kind='htb', handle='1:1', root=True)
 
     await async_ipr.tc('del-class', index=index, handle='1:1', parent='1:0')
     assert not class_exists(
-        ifname=ifname, kind='htb', handle='1:20', parent='1:1'
+        ifname=ifname, kind='htb', handle='1:20', parent='1:1', timeout=0.1
     )
     assert not class_exists(
-        ifname=ifname, kind='htb', handle='1:10', parent='1:1'
+        ifname=ifname, kind='htb', handle='1:10', parent='1:1', timeout=0.1
     )
-    assert not class_exists(ifname=ifname, kind='htb', handle='1:1', root=True)
+    assert not class_exists(
+        ifname=ifname, kind='htb', handle='1:1', root=True, timeout=0.1
+    )
 
     await async_ipr.tc('del', index=index, handle=root_handle, root=True)
-    assert not qdisc_exists(ifname=ifname, handle=root_handle)
+    assert not qdisc_exists(ifname=ifname, handle=root_handle, timeout=0.1)
